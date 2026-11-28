@@ -23,3 +23,18 @@ export const productSchema = z.object({
   stockQuantity: z.coerce.number().min(1).int(),
   categoryId: z.coerce.number().int(),
 });
+export const addressSchema = z.object({
+  firstName: z
+    .string()
+    .trim()
+    .min(2, "First name must be at least 2 characters"),
+  lastName: z.string().trim().min(2, "Last name must be at least 2 characters"),
+  country: z.string().trim().min(2, "Country must be at least 2 characters"),
+  region: z.string().trim().min(2, "Region must be at least 2 characters"),
+  city: z.string().trim().min(2, "City must be at least 2 characters"),
+  phone: z
+    .string()
+    .trim()
+    .min(10, "Phone number must be at least 10 digits")
+    .regex(/^\+?[0-9\s-]+$/, "Please enter a valid phone number"),
+});

@@ -220,7 +220,10 @@ function Navbar({ onInputSearch }) {
 
           {/* Cart */}
           {isAuthenticated && (
-            <Link to="/carts" className="navbar-cart">
+            <Link
+              to="/carts"
+              className={`navbar-cart ${user?.role === "ADMIN" && "d-none"}`}
+            >
               <div className="cart-icon-wrapper">
                 <img src={cartIcon} alt="" />
 
@@ -236,7 +239,12 @@ function Navbar({ onInputSearch }) {
           )}
 
           {/* Profile */}
-          {isAuthenticated && (
+          {user?.role === "ADMIN" && isAuthenticated ? (
+            <Link to="/admin" className="admin-link">
+              <i className="fa-solid fa-gauge-high"></i>
+              Admin Dashboard
+            </Link>
+          ) : (
             <Link to="/profile" className="navbar-profile">
               {userAvatar && !imgError ? (
                 <img

@@ -2,6 +2,7 @@ import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
 import { prisma } from "../config/prisma.js";
 import { success } from "zod";
+import { defineAbility } from "../middleware/ability.js";
 export const register = async (req, res) => {
   try {
     const { name, email, password } = req.body;
@@ -87,24 +88,6 @@ export const login = async (req, res, next) => {
     next(error);
   }
 };
-export const getMe = async (req, res) => {
-  try {
-    const user = await prisma.user.findUnique({
-      where: { id: req.user.id },
-    });
-
-    if (!user) {
-      // 👇 Added `return` and changed to 401
-      return res.status(401).json({ success: false, msg: "You have to login" });
-    }
-
-    const { password: _, ...userWithoutPassword } = user;
-
-    return res.status(200).json({ success: true, user: userWithoutPassword });
-  } catch (error) {
-    next(error);
-  }
-};
 export const logout = (req, res, next) => {
   res.clearCookie("token", {
     httpOnly: true,
@@ -118,4 +101,43 @@ export const logout = (req, res, next) => {
     }
   });
   res.redirect("/auth/login");
+};
+export const getMe = async (req, res) => {
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: req.user.id },
+    });
+
+    if (!user) {
+      return res.status(401).json({ success: false, msg: "You have to login" });
+    }
+
+    const { password: _, ...userWithoutPassword } = user;
+
+    return res.status(200).json({ success: true, user: userWithoutPassword });
+  } catch (error) {
+    next(error);
+  }
+};
+export const getAllUsers = async (req, res, next) => {
+  const ability = defineAbility(req.user);
+  if (!ability.can("manage", "all")) {
+    return res.status(403).json({
+      success: false,
+      msg: "you have not allowed to view all users",
+    });
+  }
+  try {
+    const user = await prisma.user.findMany({
+      omit: {
+        password: true,
+      },
+    });
+    if (!user) {
+      return res.status(401).json({ success: false, msg: "You have to login" });
+    }
+    return res.status(200).json({ success: true, user });
+  } catch (error) {
+    next(error);
+  }
 };

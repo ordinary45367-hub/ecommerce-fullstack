@@ -41,12 +41,19 @@ a .arrow-icon {
   background: #fff;
   overflow: hidden;
 }
-
+.cart-items.cart-admin-items {
+  margin-left: 290px;
+  margin-right: 20px !important;
+  width: unset;
+}
+.cart-items.cart-admin-items .product-price {
+  margin-top: unset;
+}
 /* TABLE HEADER */
 
 .cart-table-title {
   display: grid;
-  grid-template-columns: 2fr 1fr 1.2fr 1fr;
+  grid-template-columns: 2fr 1fr 1.2fr 1fr 1fr;
   align-items: center;
   padding: 14px 16px;
   background: #f8fafc;
@@ -60,14 +67,20 @@ a .arrow-icon {
 
 .cart-item {
   display: grid;
-  grid-template-columns: 2fr 1fr 1.2fr 1fr;
+  grid-template-columns: 2fr 1fr 1.2fr 1fr 1fr;
   align-items: center;
   padding: 16px;
   border-bottom: 1px solid #e5e7eb;
   gap: 10px;
   transition: background 0.2s;
 }
-
+.cart-items.cart-admin-items .cart-item {
+  grid-template-columns: 0.5fr 2fr 1fr 1fr 1fr 1fr 1fr;
+  border: 1px solid #e5e7eb;
+}
+.cart-items.cart-admin-items .cart-table-title {
+  grid-template-columns: 0.5fr 2fr 1fr 1fr 1fr 1fr 1fr;
+}
 /* .cart-item:last-child {
   border-bottom: none;
 } */
@@ -118,6 +131,14 @@ a .arrow-icon {
   border-radius: 5px;
   overflow: hidden;
 }
+.cart-items.cart-admin-items .quantity-wrapper {
+  border-radius: unset;
+  border: unset;
+  margin-left: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1f2937;
+}
 
 .quantity-wrapper button {
   width: 30px;
@@ -147,14 +168,23 @@ a .arrow-icon {
   font-weight: 600;
   color: #1f2937;
 }
+.product-status span {
+  background-color: #dcf7e4;
+  color: #087b1d;
+  border-radius: 10px;
+  padding: 4px 10px;
+}
 
 .delete-icon {
   color: #dc2626;
+
   font-size: 15px;
   cursor: pointer;
   transition: 0.2s;
 }
-
+.cart-items.cart-admin-items .delete-icon {
+  color: white;
+}
 .delete-icon:hover {
   color: #991b1b;
 }
@@ -172,7 +202,17 @@ a .arrow-icon {
     padding: 12px;
     gap: 8px;
   }
+  .cart-items {
+    width: 100%;
+    margin-top: 20px;
+    margin-left: 0;
+  }
 
+  .cart-items.cart-admin-items {
+    margin-left: 20px; /* Wins automatically because it has higher specificity (2 classes vs 1) */
+    margin-right: 20px;
+    width: auto;
+  }
   .product-info {
     gap: 8px;
   }
@@ -283,6 +323,17 @@ a .arrow-icon {
     margin-left: auto;
     font-size: 17px;
   }
+  .action-icon::before {
+    content: "Action: ";
+    color: #6b7280;
+    font-weight: 400;
+  }
+  .cart-items.cart-admin-items .quantity-wrapper::before {
+    content: "Quantity: ";
+    color: #6b7280;
+    font-weight: 400;
+    margin-left: unset;
+  }
 }
 
 /* order summary */
@@ -321,13 +372,13 @@ a .arrow-icon {
   font-size: large;
 }
 
-@media (max-width: 728px) {
+@media (max-width: 999px) {
   .summary {
     flex-direction: column;
   }
   .cart-items {
     width: 100%;
-    margin-left: unset !important;
+    margin-left: 20px !important;
   }
   .order-summary {
     width: 100%;

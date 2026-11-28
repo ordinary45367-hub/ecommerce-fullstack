@@ -64,18 +64,19 @@ export const getProductsById = async (req, res, next) => {
     const product = await prisma.product.findUnique({
       where: {
         id: id,
-        select: {
-          id: true,
-          name: true,
-          price: true,
-          category: true,
-          images: {
-            select: {
-              imageUrl: true,
-            },
+      },
+      select: {
+        id: true,
+        name: true,
+        price: true,
+        category: true,
+        description: true,
+        images: {
+          select: {
+            imageUrl: true,
           },
-          stockQuantity: true,
         },
+        stockQuantity: true,
       },
     });
     if (!product) {
@@ -120,6 +121,7 @@ export const createProducts = async (req, res, next) => {
         description,
       },
     });
+
     if (!product) {
       return res.status(404).json({ success: false, msg: "cannot created." });
     }
@@ -148,7 +150,7 @@ export const updateProducts = async (req, res, next) => {
   if (!ability.can("update", "product")) {
     return res.status(403).json({
       success: false,
-      msg: "you have not allowed to create a product",
+      msg: "you have not allowed to update a product",
     });
   }
   const result = productSchema.partial().safeParse(req.body);
@@ -197,13 +199,16 @@ export const deleteProducts = async (req, res, next) => {
   if (!ability.can("delete", "product")) {
     return res.status(403).json({
       success: false,
-      msg: "you have not allowed to create a product",
+      msg: "you have not allowed to delete a product",
     });
   }
   try {
-    const product = await prisma.product.delete({
+    const product = await prisma.product.update({
       where: {
         id: id,
+      },
+      data: {
+        isActive: false,
       },
     });
     if (!product) {
@@ -219,6 +224,50 @@ export const deleteProducts = async (req, res, next) => {
         msg: "Cannot delete product because it is part of existing orders",
       });
     }
+    res.status(500).json({
+      success: false,
+      msg: "servr error: could not fetch product",
+      error: error.message,
+    });
+  }
+};
+export const updateOrCreateProducts = async (req, res, next) => {
+  const id = parseInt(req.params.id);
+
+  const ability = defineAbility(req.user);
+  if (!ability.can("update", "product")) {
+    return res.status(403).json({
+      success: false,
+      msg: "you have not allowed to update a product",
+    });
+  }
+  const result = productSchema.partial().safeParse(req.body);
+  if (!result.success) {
+    return res.status(400).json({
+      message: "Validation failed",
+      errors: result.error.flatten().fieldErrors,
+    });
+  }
+
+  try {
+    const product = await prisma.product.upsert({
+      where: {
+        id: id ? Number(id) : 0,
+      },
+      update: result.data,
+      create: result.data,
+    });
+
+    if (!product) {
+      return res
+        .status(404)
+        .json({ success: false, msg: "cannot updated. product not found" });
+    }
+    return res
+      .status(200)
+      .json({ success: true, msg: "successfully product updated" });
+  } catch (error) {
+    console.log(error);
     res.status(500).json({
       success: false,
       msg: "servr error: could not fetch product",

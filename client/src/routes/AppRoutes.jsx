@@ -1,5 +1,5 @@
-import { Route, Routes } from "react-router";
-import { useEffect, useState } from "react";
+import { Route, Routes, Navigate } from "react-router";
+import { useEffect, useState, useCallback } from "react";
 import MainLayout from "../layouts/MainLayout";
 import HomePage from "../pages/customer/Home/Home";
 import Carts from "../pages/customer/Cart/Cart";
@@ -8,9 +8,13 @@ import Signup from "../pages/customer/Signup";
 import Login from "../pages/customer/Login";
 import { fetchProducts } from "../services/productServices";
 import ProtectedRoute from "../components/ProtectedRoute.jsx";
-import { useAuth } from "../context/AuthContext";
+import ProductManagment from "../pages/admin/ProductManagment.jsx";
+import AdminLayout from "../layouts/AdminLayout.jsx";
+import Dashbord from "../pages/admin/Dashbord.jsx";
+import AdminOrder from "../pages/admin/AdminOrder.jsx";
+import Customers from "../pages/admin/Customers.jsx";
 function AppRoute() {
-  const [products, setProducts] = useState({});
+  const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState("All Categories");
   const [search, setSearch] = useState("");
@@ -26,22 +30,41 @@ function AppRoute() {
   function handleInputSearch(input) {
     setSearch(input);
   }
-  useEffect(() => {
-    const loadCartsAndProducts = async () => {
-      try {
-        const product = await fetchProducts(selectedCategory, search);
-        setProducts(product?.products || []);
-      } catch (error) {
-        console.error("Failed to fetch products:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    loadCartsAndProducts();
+  const loadCartsAndProducts = useCallback(async () => {
+    try {
+      const product = await fetchProducts(selectedCategory, search);
+
+      setProducts(product?.products || []);
+    } catch (error) {
+      console.error("Failed to fetch products:", error);
+    } finally {
+      setLoading(false);
+    }
   }, [selectedCategory, search]);
+  useEffect(() => {
+    async function callLoadProduct() {
+      await loadCartsAndProducts();
+    }
+    callLoadProduct();
+  }, [loadCartsAndProducts]);
 
   return (
     <Routes>
+      <Route path="/admin" element={<AdminLayout />}>
+        <Route index element={<Dashbord products={products} />} />
+        <Route
+          path="products"
+          element={
+            <ProductManagment
+              products={products}
+              loadCartsAndProducts={loadCartsAndProducts}
+            />
+          }
+        />
+        <Route path="orders" element={<AdminOrder />} />
+        <Route path="users" element={<Customers />} />
+      </Route>
+
       <Route
         path="/"
         element={<MainLayout handleInputSearch={handleInputSearch} />}

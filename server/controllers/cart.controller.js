@@ -246,3 +246,46 @@ export const deleteCarts = async (req, res, next) => {
     });
   }
 };
+// GET /api/admin/cart-stats
+export async function getCartStats(req, res) {
+  try {
+    // 1. Group cart items by productId and sum their quantities
+    const groupedItems = await prisma.cartItem.groupBy({
+      by: ["productId"],
+      _sum: {
+        quantity: true,
+      },
+      orderBy: {
+        _sum: {
+          quantity: "desc",
+        },
+      },
+      take: 6, // Top 6 products in carts
+    });
+
+    // 2. Fetch product names for those IDs
+    const productIds = groupedItems.map((item) => item.productId);
+    const products = await prisma.product.findMany({
+      where: { id: { in: productIds } },
+      select: { id: true, name: true, price: true },
+    });
+
+    // 3. Format into a clean array for Recharts
+    const chartData = groupedItems.map((item) => {
+      const product = products.find((p) => p.id === item.productId);
+      const totalInCarts = item._sum.quantity || 0;
+      return {
+        name: product?.name || `Product #${item.productId}`,
+        quantity: totalInCarts,
+        potentialRevenue: totalInCarts * Number(product?.price || 0),
+      };
+    });
+
+    return res.json({ success: true, chartData });
+  } catch (error) {
+    console.error("Cart stats error:", error);
+    return res
+      .status(500)
+      .json({ success: false, msg: "Failed to load cart stats" });
+  }
+}

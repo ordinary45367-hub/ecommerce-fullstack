@@ -6,6 +6,7 @@ import {
   login,
   register,
   getMe,
+  getAllUsers,
 } from "../controllers/auth.controller.js";
 import verifyToken from "../middleware/authMiddleware.js";
 
@@ -13,6 +14,7 @@ router.post("/register", register);
 router.post("/login", login);
 router.post("/logout", logout);
 router.get("/me", verifyToken, getMe);
+router.get("/users", verifyToken, getAllUsers);
 
 router.get(
   "/google",

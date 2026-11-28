@@ -1,6 +1,7 @@
 import { subject } from "@casl/ability";
 import { defineAbility } from "../middleware/ability.js";
 import { prisma } from "../config/prisma.js";
+import { addressSchema } from "../config/zod.schema.js";
 export const getAllOrder = async (req, res, next) => {
   const ability = defineAbility(req.user);
   if (!ability.can("manage", "all")) {
@@ -12,6 +13,7 @@ export const getAllOrder = async (req, res, next) => {
   try {
     const order = await prisma.order.findMany({
       include: {
+        address: true,
         items: {
           include: {
             product: true,
@@ -84,14 +86,18 @@ export const getMyorder = async (req, res, next) => {
 };
 export const createOrder = async (req, res, next) => {
   const ability = defineAbility(req.user);
-
+  if (!ability.can("create", "order")) {
+    return res
+      .status(403)
+      .json({ success: false, msg: "you are not allowed to create an order" });
+  }
+  const addressResult = addressSchema.safeParse(req.body);
+  if (!addressResult.success) {
+    return res.status(400).json({
+      error: addressResult.error.flatten().fieldErrors,
+    });
+  }
   try {
-    if (!ability.can("create", "order")) {
-      return res
-        .status(403)
-        .json({ success: false, msg: "you are not allowed to read this cart" });
-    }
-
     const result = await prisma.$transaction(async (tx) => {
       const cart = await tx.cart.findFirst({
         where: {
@@ -118,8 +124,19 @@ export const createOrder = async (req, res, next) => {
       if (totalPrice <= 0) {
         throw new Error("Invalid order total amount");
       }
+
+      const address = await tx.address.create({
+        data: {
+          userId: Number(req.user.id),
+          ...addressResult.data,
+        },
+      });
       const order = await tx.order.create({
-        data: { userId: req.user.id, totalAmount: totalPrice },
+        data: {
+          userId: req.user.id,
+          addressId: address.id,
+          totalAmount: totalPrice,
+        },
       });
 
       for (const item of CartItem) {
@@ -149,7 +166,7 @@ export const createOrder = async (req, res, next) => {
         });
       }
 
-      const updatedCart = await tx.cart.update({
+      await tx.cart.update({
         where: {
           id: cart.id,
         },

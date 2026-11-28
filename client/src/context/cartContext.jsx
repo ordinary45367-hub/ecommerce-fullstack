@@ -22,6 +22,8 @@ export function CartProvider({ children }) {
 
     try {
       const data = await fetchCarts();
+      console.log(data?.cart);
+
       setCart(data?.cart?.items || []);
     } catch (error) {
       console.error("Failed to fetch carts:", error);
@@ -30,7 +32,10 @@ export function CartProvider({ children }) {
     }
   }, [isAuthenticated]);
   useEffect(() => {
-    refreshCarts();
+    const loadCarts = async () => {
+      await refreshCarts();
+    };
+    loadCarts();
   }, [refreshCarts]);
 
   return (
