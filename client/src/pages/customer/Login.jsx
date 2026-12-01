@@ -23,10 +23,9 @@ function Login() {
         withCredentials: true,
       });
       login(res.data.user);
-
-      navigate("/");
+      navigate(`${res.data.user?.role === "ADMIN" ? "/admin" : "/"}`);
     } catch (error) {
-      console.log(error);
+      console.log(error?.response.data);
     } finally {
       setEmail("");
       setPassword("");

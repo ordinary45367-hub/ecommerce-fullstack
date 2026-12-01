@@ -7,14 +7,12 @@ function AdminOrder() {
       try {
         const res = await api.get("/api/orders");
         setOrders(res?.data?.order);
-        console.log(res.data);
       } catch (error) {
         console.log(error.response.data);
       }
     }
     loadOrder();
   }, []);
-  console.log(new Date("2026-11-28T18:31:03.328Z").toLocaleDateString());
 
   return (
     <>

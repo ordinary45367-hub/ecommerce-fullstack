@@ -13,9 +13,7 @@ const categories = [
 function Categories({ OnSelectCategory }) {
   const [active, setActive] = useState("All Categories");
   return (
-    <aside className="sidebar">
-      <h2>Categories</h2>
-
+    <aside className="sidebar mt-5">
       <div className="category-container">
         {categories.map((category) => (
           <div

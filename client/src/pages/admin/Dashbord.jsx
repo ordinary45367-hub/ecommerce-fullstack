@@ -14,7 +14,6 @@ import "./Dashbord.css";
 
 function Dashboard({ products }) {
   const [chartData, setChartData] = useState([]);
-  console.log(products);
   const totalQuantity = products?.reduce((acc, product) => {
     return acc + Number(product?.stockQuantity || 0);
   }, 0);
@@ -24,7 +23,7 @@ function Dashboard({ products }) {
   useEffect(() => {
     async function loadCartStats() {
       try {
-        const res = await api.get("/api/cart/admin/cart-stats");
+        const res = await api.get("/api/orders/admin/order-stats");
 
         setChartData(res.data.chartData || []);
       } catch (error) {
@@ -174,7 +173,7 @@ function Dashboard({ products }) {
                     return (
                       <div className="custom-tooltip">
                         <strong>{product.name}</strong>
-                        <p>Revenue: ${product.potentialRevenue.toFixed(2)}</p>
+                        <p>Revenue: ${product.revenue.toFixed(2)}</p>
                         <p>Quantity: {product.quantity} units</p>
                       </div>
                     );
@@ -183,11 +182,7 @@ function Dashboard({ products }) {
                 }}
               />
 
-              <Bar
-                dataKey="potentialRevenue"
-                fill="#4169e1"
-                radius={[0, 6, 6, 0]}
-              />
+              <Bar dataKey="revenue" fill="#4169e1" radius={[0, 6, 6, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -217,9 +212,7 @@ function Dashboard({ products }) {
                 <tr key={`${product.name}-${index}`}>
                   <td>{product.name}</td>
                   <td>{product.quantity} units</td>
-                  <td className="fw-bold">
-                    ${product.potentialRevenue.toFixed(2)}
-                  </td>
+                  <td className="fw-bold">${product.revenue?.toFixed(2)}</td>
                 </tr>
               ))}
             </tbody>

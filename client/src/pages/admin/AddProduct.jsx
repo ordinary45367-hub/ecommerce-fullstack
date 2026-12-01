@@ -9,7 +9,6 @@ function AddProduct({ productId }) {
   const [price, setPrice] = useState("");
   const [quantity, setQuantity] = useState("");
   const [describtion, setDescription] = useState("");
-  console.log(productId + " with  id   " + id);
   const categories = [
     { id: 1, name: "Electronics" },
     { id: 2, name: "Clothing & Apparel" },
@@ -29,7 +28,6 @@ function AddProduct({ productId }) {
         description: describtion,
       });
       console.log("submitted!");
-      console.log(res.data);
       setName("");
       setDescription("");
       setPrice("");
@@ -57,7 +55,6 @@ function AddProduct({ productId }) {
     async function displayProductInfo() {
       try {
         const res = await fetchProductsById(productId);
-        console.log(res);
         setName(res?.product?.name);
         setDescription(res?.product?.description);
         setCategory(res?.product?.category?.id);

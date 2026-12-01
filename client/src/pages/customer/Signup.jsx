@@ -18,10 +18,8 @@ function Signup() {
     };
     try {
       const res = await api.post("/auth/register", body);
-      console.log(name, email, password);
-      console.log(res);
     } catch (error) {
-      console.log(error);
+      console.log(error?.response?.data);
     } finally {
       setEmail("");
       setPassword("");

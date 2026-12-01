@@ -73,10 +73,9 @@ function Customers() {
     const loadUsers = async () => {
       try {
         const res = await api.get("/auth/users");
-        console.log(res.data?.user);
         setCustomers(res.data?.user);
       } catch (error) {
-        console.log(error);
+        console.log(error?.response?.data);
       }
     };
     loadUsers();

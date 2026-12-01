@@ -6,24 +6,15 @@ import { useCart } from "../../../../context/cartContext";
 import { useAuth } from "../../../../context/AuthContext";
 import "./ProductGrid.css";
 function ProductGrid({ products }) {
-  const [addMessage, setAddMessage] = useState(false);
-  const [productId, setProductId] = useState(null);
-  const timerRef = useRef(null);
   const { refreshCarts } = useCart();
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
 
   async function addTocartButton(product) {
-    console.log(product);
-
     await addToCart(product.id, 1);
     await refreshCarts();
-    setAddMessage(true);
-    setProductId(product.id);
 
-    setTimeout(() => {
-      setAddMessage(false);
-    }, 2000);
+    setTimeout(() => {}, 2000);
   }
 
   return (
@@ -40,16 +31,9 @@ function ProductGrid({ products }) {
                 {product.description}
                 <br />
                 {"Available Quantity : " + product.stockQuantity}
-                {/* <br />
-                  <small>Avialable quantity: {product?.stockQuantity}</small> */}
+
                 <p className="product-price">${product?.price}</p>
-                {/* {productId === product.id && (
-                  <p
-                    className={`js-added-to-cart-message ${productId === product.id ? " js-added-to-cart-message-show" : ""}`}
-                  >
-                    Added
-                  </p>
-                )} */}
+
                 <button
                   onClick={
                     !isAuthenticated

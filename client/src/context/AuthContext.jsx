@@ -10,7 +10,6 @@ export function AuthProvider({ children }) {
         const res = await api.get("/auth/me", {
           withCredentials: true,
         });
-        // console.log(res.data.user);
 
         setUser(res.data.user);
       } catch {

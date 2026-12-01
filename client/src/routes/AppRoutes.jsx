@@ -1,9 +1,11 @@
-import { Route, Routes, Navigate } from "react-router";
+import { Route, Routes } from "react-router";
 import { useEffect, useState, useCallback } from "react";
 import MainLayout from "../layouts/MainLayout";
 import HomePage from "../pages/customer/Home/Home";
 import Carts from "../pages/customer/Cart/Cart";
 import Checkout from "../pages/customer/Checkout/Checkout";
+import Order from "../pages/customer/Order/Order.jsx";
+import Tracking from "../pages/customer/Tracking.jsx";
 import Signup from "../pages/customer/Signup";
 import Login from "../pages/customer/Login";
 import { fetchProducts } from "../services/productServices";
@@ -82,6 +84,8 @@ function AppRoute() {
         <Route element={<ProtectedRoute allowedRoles={["CUSTOMER"]} />}>
           <Route path="carts" element={<Carts />} />
           <Route path="checkout" element={<Checkout />} />
+          <Route path="orders" element={<Order />} />
+          <Route path="tracking" element={<Tracking />} />
         </Route>
 
         <Route path="signup" element={<Signup />} />

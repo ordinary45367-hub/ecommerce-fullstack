@@ -4,8 +4,6 @@ function ScrolllToTop() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    console.log("pathname : " + pathname);
-
     window.scrollTo({
       top: 0,
       left: 0,

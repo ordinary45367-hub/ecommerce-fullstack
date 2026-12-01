@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { useNavigate } from "react-router";
 import api from "../../../../services/api";
+import { useCart } from "../../../../context/cartContext";
 import "../Checkout.css";
 
 function ShppingAddress() {
@@ -9,16 +11,25 @@ function ShppingAddress() {
   const [region, setRegion] = useState("");
   const [city, setCity] = useState("");
   const [phone, setPhone] = useState("");
-
+  const [loading, setLoading] = useState(false);
+  const { refreshCarts } = useCart();
+  const navigate = useNavigate();
   async function handleSubmit(e) {
+    setLoading(true);
     e.preventDefault();
 
     const payload = { firstName, lastName, country, region, city, phone };
     try {
       const res = await api.post("/api/orders", payload);
-      console.log(res.data);
+      if (res?.data?.success) {
+        await refreshCarts();
+
+        navigate("/orders");
+      }
     } catch (error) {
       console.log(error.response.data);
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -94,7 +105,7 @@ function ShppingAddress() {
           </div>
 
           <button type="submit" className="btn btn-primary w-100">
-            Continue To Payment
+            {loading ? "Placing orders" : "Continue To Payment"}
           </button>
         </form>
       </section>

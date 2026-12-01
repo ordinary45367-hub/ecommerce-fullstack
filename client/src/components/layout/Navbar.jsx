@@ -1,102 +1,5 @@
-// import { Link, useNavigate } from "react-router";
-// import { useRef, useState } from "react";
-// import cartIcon from "../../assets/images/cart-icon.png";
-// import { useAuth } from "../../context/AuthContext";
-// import { useCart } from "../../context/cartContext";
-// import "./Navbar.css";
-
-// function Navbar({ onInputSearch }) {
-//   const navigate = useNavigate();
-//   const inputRef = useRef(null);
-//   const { user, logout, isAuthenticated } = useAuth();
-//   const { cart } = useCart();
-//   const [imgError, setImgError] = useState(false);
-
-//   function searchProduct(e) {
-//     onInputSearch(e.target.value);
-//   }
-
-//   async function handleLogout() {
-//     await logout();
-//     navigate("/login", { replace: true });
-//   }
-
-//   const quantity =
-//     cart?.reduce((total, item) => {
-//       return total + Number(item?.quantity || 0);
-//     }, 0) || 0;
-
-//   const userAvatar = user?.thumbnail;
-
-//   return (
-//     <nav>
-//       <div className="rigth-section">
-//         <div>
-//           <Link to="/">
-//             Shop <span>Easy</span>
-//           </Link>
-//         </div>
-//         <div>{user && user.name}</div>
-//       </div>
-
-//       <div className="middle-section">
-//         <input
-//           ref={inputRef}
-//           onChange={searchProduct}
-//           placeholder="Search products..."
-//           type="text"
-//         />
-//         <button aria-label="Search">
-//           <i className="fa-solid fa-magnifying-glass"></i>
-//         </button>
-//       </div>
-
-//       <div className="left-section">
-//         {isAuthenticated ? (
-//           <button
-//             type="button"
-//             onClick={handleLogout}
-//             className="btn btn-danger btn-sm"
-//           >
-//             Logout
-//           </button>
-//         ) : (
-//           <Link to="/login" className="btn btn-success ">
-//             Login
-//           </Link>
-//         )}
-
-//         {/* User profile thumbnail + name */}
-//         {isAuthenticated && (
-//           <>
-//             {" "}
-//             <Link to="/carts" className="cart-link">
-//               <img src={cartIcon} alt="cart icon" />
-//               <span className="cart-quantity">{quantity}</span>
-//               <span>Cart</span>
-//             </Link>
-//             <div className="user-profile ms-3">
-//               {userAvatar && !imgError && (
-//                 <img
-//                   src={userAvatar}
-//                   alt={user?.name || "User"}
-//                   referrerPolicy="no-referrer"
-//                   onError={() => setImgError(true)}
-//                   className="user-avatar"
-//                 />
-//               )}
-//             </div>
-//           </>
-//         )}
-//       </div>
-//     </nav>
-//   );
-// }
-
-// export default Navbar;
-
-import { Link, useNavigate } from "react-router";
-import { useState } from "react";
+import { Link, NavLink, useNavigate } from "react-router";
+import { useEffect, useRef, useState } from "react";
 
 import cartIcon from "../../assets/images/cart-icon.png";
 import { useAuth } from "../../context/AuthContext";
@@ -105,10 +8,10 @@ import { useCart } from "../../context/cartContext";
 import "./Navbar.css";
 
 // Reusable search component
-function SearchBar({ value, onChange, onSearch, mobile = false }) {
+function SearchBar({ value, onChange, onSearch }) {
   return (
     <form
-      className={`search-box ${mobile ? "mobile-search-box" : "desktop-search-box"}`}
+      className="search-box"
       onSubmit={(e) => {
         e.preventDefault();
         onSearch();
@@ -137,8 +40,15 @@ function Navbar({ onInputSearch }) {
 
   const [searchValue, setSearchValue] = useState("");
   const [mobileSearch, setMobileSearch] = useState(false);
+  const [mobileMenu, setMobileMenu] = useState(false);
+  const [accountMenu, setAccountMenu] = useState(false);
   const [imgError, setImgError] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  const accountRef = useRef(null);
+
+  const isAdmin = user?.role === "ADMIN";
+  const isCustomer = isAuthenticated && !isAdmin;
 
   // Calculate total cart quantity
   const quantity =
@@ -153,13 +63,33 @@ function Navbar({ onInputSearch }) {
   // Submit search
   function submitSearch() {
     onInputSearch?.(searchValue);
+    setMobileSearch(false);
   }
+
+  // Close account dropdown when clicking outside
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (accountRef.current && !accountRef.current.contains(event.target)) {
+        setAccountMenu(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
 
   // Logout
   async function handleLogout() {
     try {
       setIsLoggingOut(true);
       await logout();
+
+      setAccountMenu(false);
+      setMobileMenu(false);
+
       navigate("/login", { replace: true });
     } catch (error) {
       console.error("Logout failed:", error);
@@ -173,56 +103,61 @@ function Navbar({ onInputSearch }) {
   const initials = user?.name?.charAt(0).toUpperCase() || "U";
 
   return (
-    <nav className="navbar">
+    <header className="navbar">
       <div className="navbar-container">
         {/* Brand */}
-        <div className="navbar-brand">
-          <Link to="/">
-            Shop <span>Easy</span>
-          </Link>
-        </div>
+        <Link to="/" className="navbar-brand">
+          <i className="fa-solid fa-bag-shopping"></i>
+          <span>
+            Shop<span className="brand-highlight">Easy</span>
+          </span>
+        </Link>
+
+        {/* Desktop Navigation */}
+        {!isAdmin && (
+          <nav className="desktop-nav">
+            <NavLink to="/" end>
+              Home
+            </NavLink>
+
+            <NavLink to="/orders">My Orders</NavLink>
+
+            {/* <NavLink to="/categories">Categories</NavLink> */}
+          </nav>
+        )}
 
         {/* Desktop Search */}
-        <SearchBar
-          value={searchValue}
-          onChange={handleSearch}
-          onSearch={submitSearch}
-        />
-
-        {/* Mobile Search Toggle */}
-        <button
-          type="button"
-          className="mobile-search-toggle"
-          onClick={() => setMobileSearch(!mobileSearch)}
-          aria-label="Toggle search"
-          aria-expanded={mobileSearch}
-        >
-          <i className="fa-solid fa-magnifying-glass"></i>
-        </button>
+        {!isAdmin && (
+          <div className="desktop-search">
+            <SearchBar
+              value={searchValue}
+              onChange={handleSearch}
+              onSearch={submitSearch}
+            />
+          </div>
+        )}
 
         {/* Right Actions */}
         <div className="navbar-actions">
-          {/* Login / Logout */}
-          {isAuthenticated ? (
+          {/* Mobile Search Toggle */}
+          {!isAdmin && (
             <button
               type="button"
-              className="logout-btn"
-              onClick={handleLogout}
-              disabled={isLoggingOut}
+              className="icon-button mobile-search-toggle"
+              onClick={() => setMobileSearch(!mobileSearch)}
+              aria-label="Toggle search"
+              aria-expanded={mobileSearch}
             >
-              {isLoggingOut ? "Logging out..." : "Logout"}
+              <i className="fa-solid fa-magnifying-glass"></i>
             </button>
-          ) : (
-            <Link to="/login" className="login-btn">
-              Login
-            </Link>
           )}
 
-          {/* Cart */}
-          {isAuthenticated && (
+          {/* Customer Cart */}
+          {isCustomer && (
             <Link
               to="/carts"
-              className={`navbar-cart ${user?.role === "ADMIN" && "d-none"}`}
+              className="navbar-cart"
+              aria-label={`Shopping cart, ${quantity} items`}
             >
               <div className="cart-icon-wrapper">
                 <img src={cartIcon} alt="" />
@@ -234,46 +169,203 @@ function Navbar({ onInputSearch }) {
                 )}
               </div>
 
-              <span className="cart-label">Cart</span>
+              <span className="action-label">Cart</span>
             </Link>
           )}
 
-          {/* Profile */}
-          {user?.role === "ADMIN" && isAuthenticated ? (
+          {/* Guest Login */}
+          {!isAuthenticated && (
+            <div className="guest-actions">
+              <Link to="/login" className="login-btn">
+                Login
+              </Link>
+
+              <Link to="/signup" className="register-btn">
+                Register
+              </Link>
+            </div>
+          )}
+
+          {/* Admin Dashboard */}
+          {isAuthenticated && isAdmin && (
             <Link to="/admin" className="admin-link">
               <i className="fa-solid fa-gauge-high"></i>
-              Admin Dashboard
+              <span>Dashboard</span>
             </Link>
-          ) : (
-            <Link to="/profile" className="navbar-profile">
-              {userAvatar && !imgError ? (
-                <img
-                  key={userAvatar}
-                  src={userAvatar}
-                  alt={user?.name || "User"}
-                  referrerPolicy="no-referrer"
-                  onError={() => setImgError(true)}
-                />
-              ) : (
-                <span className="avatar-fallback">{initials}</span>
+          )}
+
+          {/* Customer Account Dropdown */}
+          {isCustomer && (
+            <div className="account-wrapper" ref={accountRef}>
+              <button
+                type="button"
+                className={`account-button ${
+                  accountMenu ? "account-active" : ""
+                }`}
+                onClick={() => setAccountMenu(!accountMenu)}
+                aria-expanded={accountMenu}
+                aria-label="Account menu"
+              >
+                {userAvatar && !imgError ? (
+                  <img
+                    key={userAvatar}
+                    src={userAvatar}
+                    alt=""
+                    className="user-avatar"
+                    referrerPolicy="no-referrer"
+                    onError={() => setImgError(true)}
+                  />
+                ) : (
+                  <span className="avatar-fallback">{initials}</span>
+                )}
+
+                <span className="account-name">
+                  {user?.name?.split(" ")[0] || "Account"}
+                </span>
+
+                <i className="fa-solid fa-chevron-down"></i>
+              </button>
+
+              {accountMenu && (
+                <div className="account-dropdown">
+                  <div className="dropdown-user">
+                    <strong>{user?.name}</strong>
+                    <span>{user?.email}</span>
+                  </div>
+
+                  <div className="dropdown-divider"></div>
+
+                  <Link to="/profile" onClick={() => setAccountMenu(false)}>
+                    <i className="fa-regular fa-user"></i>
+                    My Profile
+                  </Link>
+
+                  <Link to="/orders" onClick={() => setAccountMenu(false)}>
+                    <i className="fa-solid fa-box"></i>
+                    My Orders
+                  </Link>
+
+                  <div className="dropdown-divider"></div>
+
+                  <button
+                    type="button"
+                    className="dropdown-logout"
+                    onClick={handleLogout}
+                    disabled={isLoggingOut}
+                  >
+                    <i className="fa-solid fa-right-from-bracket"></i>
+                    {isLoggingOut ? "Logging out..." : "Logout"}
+                  </button>
+                </div>
               )}
-            </Link>
+            </div>
+          )}
+
+          {/* Guest / Mobile Menu Button */}
+          {!isAuthenticated && (
+            <button
+              type="button"
+              className="icon-button mobile-menu-toggle"
+              onClick={() => setMobileMenu(!mobileMenu)}
+              aria-label="Toggle navigation"
+              aria-expanded={mobileMenu}
+            >
+              <i
+                className={`fa-solid ${mobileMenu ? "fa-xmark" : "fa-bars"}`}
+              ></i>
+            </button>
+          )}
+
+          {/* Customer Mobile Menu Button */}
+          {isCustomer && (
+            <button
+              type="button"
+              className="icon-button mobile-menu-toggle"
+              onClick={() => setMobileMenu(!mobileMenu)}
+              aria-label="Toggle navigation"
+              aria-expanded={mobileMenu}
+            >
+              <i
+                className={`fa-solid ${mobileMenu ? "fa-xmark" : "fa-bars"}`}
+              ></i>
+            </button>
           )}
         </div>
       </div>
 
       {/* Mobile Search */}
-      {mobileSearch && (
+      {mobileSearch && !isAdmin && (
         <div className="mobile-search-container">
           <SearchBar
-            mobile
             value={searchValue}
             onChange={handleSearch}
             onSearch={submitSearch}
           />
         </div>
       )}
-    </nav>
+
+      {/* Mobile Navigation */}
+      {mobileMenu && !isAdmin && (
+        <nav className="mobile-nav">
+          <NavLink to="/" end onClick={() => setMobileMenu(false)}>
+            <i className="fa-solid fa-house"></i>
+            Home
+          </NavLink>
+
+          {/* <NavLink to="/shop" onClick={() => setMobileMenu(false)}>
+            <i className="fa-solid fa-store"></i>
+            My Orders
+          </NavLink> */}
+
+          {/* <NavLink to="/categories" onClick={() => setMobileMenu(false)}>
+            <i className="fa-solid fa-list"></i>
+            Categories
+          </NavLink> */}
+
+          {isCustomer && (
+            <>
+              <NavLink to="/carts" onClick={() => setMobileMenu(false)}>
+                <i className="fa-solid fa-cart-shopping"></i>
+                My Cart ({quantity})
+              </NavLink>
+
+              <NavLink to="/orders" onClick={() => setMobileMenu(false)}>
+                <i className="fa-solid fa-box"></i>
+                My Orders
+              </NavLink>
+
+              <NavLink to="/profile" onClick={() => setMobileMenu(false)}>
+                <i className="fa-regular fa-user"></i>
+                My Profile
+              </NavLink>
+
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={isLoggingOut}
+              >
+                <i className="fa-solid fa-right-from-bracket"></i>
+                {isLoggingOut ? "Logging out..." : "Logout"}
+              </button>
+            </>
+          )}
+
+          {!isAuthenticated && (
+            <>
+              <NavLink to="/login" onClick={() => setMobileMenu(false)}>
+                <i className="fa-solid fa-right-to-bracket"></i>
+                Login
+              </NavLink>
+
+              <NavLink to="/register" onClick={() => setMobileMenu(false)}>
+                <i className="fa-solid fa-user-plus"></i>
+                Register
+              </NavLink>
+            </>
+          )}
+        </nav>
+      )}
+    </header>
   );
 }
 

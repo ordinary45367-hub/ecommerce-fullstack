@@ -22,10 +22,10 @@ export function CartProvider({ children }) {
 
     try {
       const data = await fetchCarts();
-      console.log(data?.cart);
 
       setCart(data?.cart?.items || []);
     } catch (error) {
+      setCart([]);
       console.error("Failed to fetch carts:", error);
     } finally {
       setIsCartLoading(false);

@@ -4,15 +4,11 @@ import { baseURL } from "../../utils/constants";
 import AddProduct from "./AddProduct";
 import "../customer/Cart/Cart.css";
 import "./ProductManagment.css";
-// import Categories from "../customer/Home/components/Categories";
 function ProductManagment({ products, loadCartsAndProducts }) {
-  // console.log(products);
   const [productId, setProductId] = useState(undefined);
   async function deleteProduct(id) {
     try {
-      console.log(id);
       const res = await api.delete(`/api/products/${id}`);
-      console.log(res);
       await loadCartsAndProducts();
     } catch (error) {
       console.log(error?.response?.data);
